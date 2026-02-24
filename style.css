@@ -1,0 +1,747 @@
+/* ========================================
+   СБРОС И БАЗОВЫЕ НАСТРОЙКИ
+   ======================================== */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+:root {
+    --primary-color: #011e6e;      /* Основной цвет */
+    --primary-dark: #00154a;       /* Тёмный оттенок */
+    --bg-panel: rgba(255, 255, 255, 0.92);
+    --bg-hover: rgba(1, 30, 110, 0.08);
+    --border-color: #e0e6ed;
+    --text-color: #2c3e50;
+    --text-secondary: #7f8c8d;
+    --success-color: #27ae60;
+    --error-color: #e74c3c;
+}
+
+body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+    overflow: hidden;
+    height: 100vh;
+    width: 100vw;
+    background: #f5f7fa;
+}
+
+/* ========================================
+   КАРТА
+   ======================================== */
+#map {
+    height: 100vh;
+    width: 100vw;
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: 1;
+}
+
+/* ========================================
+   ПАНЕЛЬ ИНСТРУМЕНТОВ (справа)
+   ======================================== */
+.tools-panel {
+    position: absolute;
+    top: 40px;
+    right: 20px;
+    width: 60px;
+    background: var(--bg-panel);
+    border-radius: 12px;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+    padding: 16px 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0; 
+    z-index: 1000;
+}
+
+.tools-panel > .tool-btn,
+.tools-panel > .tool-dropdown {
+    margin-bottom: 20px; 
+}
+
+.tools-panel > .tool-btn:last-child,
+.tools-panel > .tool-dropdown:last-child {
+    margin-bottom: 0;
+}
+
+.tool-btn {
+    width: 40px;
+    height: 40px;
+    border: none;
+    border-radius: 10px;
+    background: white;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s ease;
+    position: relative;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
+    flex-shrink: 0;
+}
+
+.tool-btn:hover {
+    background: var(--bg-hover);
+    transform: translateY(-1px);
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+}
+
+.tool-btn:active {
+    transform: translateY(0);
+}
+
+.tool-btn.active {
+    background: var(--primary-color);
+    box-shadow: 0 4px 12px rgba(1, 30, 110, 0.25);
+}
+
+.tool-btn.active img {
+    filter: brightness(0) invert(1);
+}
+
+.tool-btn:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+    transform: none;
+}
+
+.tool-btn img {
+    width: 20px;
+    height: 20px;
+    display: block;
+    filter: brightness(0);
+    object-fit: contain;
+}
+
+.file-input {
+    display: none !important;
+}
+
+.tool-separator {
+    width: 32px;
+    height: 1px;
+    background: var(--border-color);
+    margin: 6px 0 !important;
+    flex-shrink: 0;
+}
+
+/* Выпадающие меню */
+.tool-dropdown {
+    position: relative;
+}
+
+.tool-dropdown .tool-btn {
+    margin-bottom: 0 !important;
+}
+
+.dropdown-menu {
+    position: absolute;
+    left: -160px;
+    top: 0;
+    width: 150px;
+    background: white;
+    border-radius: 10px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+    padding: 8px 0;
+    display: none;
+    flex-direction: column;
+    z-index: 1001;
+    border: 1px solid var(--border-color);
+}
+
+.dropdown-menu.show {
+    display: flex;
+}
+
+.dropdown-item {
+    padding: 10px 16px;
+    font-size: 13px;
+    color: var(--text-color);
+    cursor: pointer;
+    transition: all 0.2s;
+    white-space: nowrap;
+}
+
+.dropdown-item:hover {
+    background: var(--bg-hover);
+    color: var(--primary-color);
+}
+
+.dropdown-item.active {
+    background: var(--primary-color);
+    color: white;
+    font-weight: 500;
+}
+
+/* ========================================
+   ПАНЕЛЬ СОСТОЯНИЯ (внизу)
+   ======================================== */
+.status-panel {
+    position: absolute;
+    bottom: 20px;
+    left: 20px;
+    height: 30px; 
+    background: var(--bg-panel);
+    border-radius: 12px;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+    display: flex;
+    align-items: center;
+    padding: 0 25px;
+    gap: 10px;
+    z-index: 1000;
+    min-width: 450px;
+    font-size: 13px;
+}
+
+#coordinates-display {
+    font-family: 'SF Mono', 'Menlo', 'Monaco', monospace;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text-color);
+    padding: 2px 10px;
+    background: rgba(255, 255, 255, 0.7);
+    border-radius: 6px;
+    min-width: 160px;
+    text-align: center;
+}
+
+.status-info {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text-color);
+    padding: 2px 10px;
+    background: rgba(255, 255, 255, 0.7);
+    border-radius: 6px;
+    min-width: 180px;
+    text-align: center;
+}
+
+.status-info.success {
+    color: var(--success-color);
+}
+
+.status-info.error {
+    color: var(--error-color);
+}
+
+.status-separator {
+    width: 2px;
+    height: 18px;
+    background: var(--border-color);
+    margin: 0 6px;
+    flex-shrink: 0;
+}
+
+/* Атрибуция */
+.attribution-container {
+    position: relative;
+}
+
+.attribution-btn {
+    width: 26px;
+    height: 26px;
+    border: none;
+    border-radius: 8px;
+    background: rgba(255, 255, 255, 0.7);
+    color: var(--primary-color);
+    font-weight: 600;
+    font-size: 13px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s;
+}
+
+.attribution-btn:hover {
+    background: var(--bg-hover);
+}
+
+.attribution-content {
+    position: absolute;
+    bottom: 100%;
+    left: 0;
+    width: 280px;
+    background: white;
+    border-radius: 10px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+    padding: 12px;
+    font-size: 13px;
+    color: var(--text-secondary);
+    margin-bottom: 8px;
+    display: none;
+    z-index: 1001;
+    border: 1px solid var(--border-color);
+    line-height: 1.5;
+}
+
+.attribution-content.show {
+    display: block;
+}
+
+/* ========================================
+   МАСШТАБНАЯ ЛИНЕЙКА — РОСТ ОТ ЦЕНТРА
+   ======================================== */
+.scale-line-container {
+    width: 120px;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    margin-right: 16px;
+    margin-left: 6px;
+    flex-shrink: 0;
+    overflow: visible;
+}
+
+.ol-scale-line {
+    position: absolute !important;
+    top: 50% !important;
+    left: 50% !important;
+    transform: translate(-50%, -50%) !important;
+    display: block !important;
+    width: auto !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+}
+
+.ol-scale-line-inner {
+    display: inline-block !important;
+    border: none !important;
+    border-top: 2px solid var(--primary-color) !important;
+    background: white !important;
+    height: 4px !important;
+    margin: 0 !important;
+    padding: 0 4px !important;
+    line-height: 1.2 !important;
+    font-size: 11px !important;
+    color: var(--text-color) !important;
+    white-space: nowrap !important;
+    position: relative !important;
+    transform: none !important;
+}
+
+.ol-scale-line-inner::before,
+.ol-scale-line-inner::after {
+    display: none !important;
+}
+
+/* ========================================
+   ПОПАП ПРИ КЛИКЕ НА МЕТКУ
+   ======================================== */
+.ol-popup {
+    position: absolute;
+    background: white;
+    box-shadow: 0 2px 12px rgba(0, 0, 0, 0.12);
+    border-radius: 10px;
+    padding: 14px;
+    border: 1px solid var(--border-color);
+    min-width: 260px;
+    max-width: 340px;
+    z-index: 1000;    
+}
+
+.ol-popup:after,
+.ol-popup:before {
+    display: none !important;
+}
+
+.popup-content {
+    margin-bottom: 10px;
+}
+
+.popup-field {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.popup-field:last-child {
+    border-bottom: none;
+}
+
+.popup-field:hover {
+    background: #f0f4f8;
+    transform: translateX(1px);
+}
+
+.popup-field-label {
+    font-weight: 600;
+    color: var(--text-color);
+    font-size: 12px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.popup-field-value {
+    font-size: 13px;
+    color: var(--text-color);
+    line-height: 1.4;
+}
+
+.popup-footer {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px solid var(--border-color);
+}
+
+/* Адрес в попапе — на всю ширину */
+.popup-field[data-key="objAddress"] {
+    flex-direction: column;
+}
+
+.popup-field[data-key="objAddress"] .popup-field-value {
+    word-break: break-word;
+}
+
+.btn-popup-more {
+    background: var(--primary-color);
+    color: white;
+    border: none;
+    border-radius: 6px;
+    padding: 6px 12px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+    white-space: nowrap;
+}
+
+.btn-popup-more:hover {
+    background: var(--primary-dark);
+    transform: translateY(-1px);
+}
+
+.popup-closer {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    width: 24px;
+    height: 24px;
+    background: var(--error-color);
+    color: white;
+    border-radius: 50%;
+    border: none;
+    font-size: 16px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s;
+    line-height: 1;
+}
+
+.popup-closer:hover {
+    background: #c0392b;
+    transform: scale(1.1);
+}
+
+/* ========================================
+   ДЕТАЛЬНАЯ ПАНЕЛЬ (слева)
+   ======================================== */
+.detail-panel {
+    position: absolute;
+    top: 20px;
+    left: 20px;
+    width: 400px;
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+    z-index: 900;
+    display: none;
+    flex-direction: column;
+    max-height: calc(100vh - 120px);
+    overflow: hidden;
+    border: 1px solid var(--border-color);
+}
+
+.detail-header {
+    padding: 16px 20px;
+    background: var(--primary-color);
+    color: white;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 2px solid rgba(255, 255, 255, 0.2);
+}
+
+.detail-header h3 {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.btn-close-detail {
+    background: rgba(255, 255, 255, 0.2);
+    color: white;
+    border: none;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    font-size: 18px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s;
+    border: 2px solid rgba(255, 255, 255, 0.4);
+    flex-shrink: 0;
+}
+
+.btn-close-detail:hover {
+    background: rgba(255, 255, 255, 0.3);
+    transform: scale(1.1);
+}
+
+.detail-content {
+    padding: 20px;
+    overflow-y: auto;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.detail-placeholder {
+    text-align: center;
+    color: var(--text-secondary);
+    padding: 30px 20px;
+}
+
+.detail-placeholder p {
+    margin: 6px 0;
+    font-size: 13px;
+}
+
+/* === ПОЛЕ 1: Название ЖК и Застройщик === */
+.detail-field-main {
+    background: linear-gradient(135deg, #011e6e 0%, #00154a 100%);
+    color: white;
+    padding: 20px;
+    border-radius: 10px;
+    box-shadow: 0 2px 8px rgba(1, 30, 110, 0.15);
+}
+
+.detail-field-main h4 {
+    margin: 0 0 8px 0;
+    font-size: 18px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.detail-field-main .developer {
+    font-size: 14px;
+    opacity: 0.9;
+    margin: 0;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+/* === ПОЛЕ 2: Фото === */
+.detail-field-photo {
+    background: #f8f9fa;
+    border-radius: 10px;
+    overflow: hidden;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+}
+
+.field-image-wrapper {
+    width: 100%;
+    height: 200px;
+    background: #f0f2f5;
+    border-radius: 8px;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0;
+}
+
+.field-image {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+.no-image {
+    color: var(--text-secondary);
+    font-size: 14px;
+    text-align: center;
+    padding: 40px 20px;
+    font-style: italic;
+    background: #f8f9fa;
+}
+
+/* === ПОЛЕ 3: Основная информация (таблица) === */
+.detail-field-info {
+    background: #f8f9fa;
+    border-radius: 10px;
+    padding: 20px;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
+}
+
+.detail-field-info h4 {
+    margin: 0 0 16px 0;
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--text-color);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+/* Таблица для ключ-значение */
+.detail-info-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.detail-info-table tr {
+    border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+}
+
+.detail-info-table tr:last-child {
+    border-bottom: none;
+}
+
+.detail-info-table td {
+    padding: 10px 0;
+    vertical-align: top;
+}
+
+.detail-info-table td:first-child {
+    width: 120px;
+    font-weight: 600;
+    color: var(--text-color);
+    font-size: 13px;
+    padding-right: 16px;
+    white-space: nowrap;
+}
+
+.detail-info-table td:last-child {
+    color: var(--text-color);
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+.detail-info-table td:last-child a {
+    color: var(--primary-color);
+    text-decoration: none;
+    font-weight: 500;
+}
+
+.detail-info-table td:last-child a:hover {
+    text-decoration: underline;
+}
+
+/* === АТРИБУЦИЯ (незаметная внизу) === */
+.detail-attribution {
+    padding: 12px 20px;
+    background: #f8f9fa;
+    border-top: 1px solid var(--border-color);
+    font-size: 12px;
+    color: var(--text-secondary);
+    text-align: center;
+    margin-top: auto;
+}
+
+.detail-attribution span {
+    opacity: 0.7;
+}
+
+/* Ссылки */
+.card-link,
+.popup-field-value a,
+.detail-field-value a {
+    color: var(--primary-color);
+    text-decoration: none;
+    font-weight: 500;
+    transition: color 0.2s;
+    font-size: 13px;
+}
+
+.card-link:hover,
+.popup-field-value a:hover,
+.detail-field-value a:hover {
+    color: var(--primary-dark);
+    text-decoration: underline;
+}
+
+/* Скроллбары */
+.detail-content::-webkit-scrollbar {
+    width: 5px;
+}
+
+.detail-content::-webkit-scrollbar-track {
+    background: #f1f1f1;
+    border-radius: 10px;
+}
+
+.detail-content::-webkit-scrollbar-thumb {
+    background: var(--primary-color);
+    border-radius: 10px;
+}
+
+.detail-content::-webkit-scrollbar-thumb:hover {
+    background: var(--primary-dark);
+}
+
+/* Тултип */
+.ol-tooltip {
+    position: absolute;
+    background: rgba(0, 0, 0, 0.85);
+    color: white;
+    padding: 4px 10px;
+    border-radius: 5px;
+    font-size: 12px;
+    font-weight: 500;
+    z-index: 1000;
+    pointer-events: none;
+    white-space: nowrap;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
+}
+
+/* Адаптивность */
+@media (max-width: 1024px) {
+    .tools-panel {
+        gap: 20px;
+        width: 56px;
+    }
+    
+    .tool-btn {
+        width: 38px;
+        height: 38px;
+    }
+    
+    .status-panel {
+        flex-wrap: wrap;
+        height: auto;
+        padding: 12px;
+        gap: 12px;
+    }
+    
+    .coordinates-display,
+    .status-info {
+        min-width: 150px;
+    }
+}

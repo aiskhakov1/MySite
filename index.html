@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Анализ новостроек</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/openlayers/openlayers.github.io@master/en/v6.15.1/css/ol.css">
+    <link rel="stylesheet" href="style.css">
+    <link rel="icon" href="https://cdn-icons-png.flaticon.com/512/25/25694.png" type="image/png">
+</head>
+<body>
+    <!-- Контейнер карты -->
+    <div id="map"></div>
+    
+    <!-- ПОПАП ПРИ КЛИКЕ НА МЕТКУ -->
+    <div id="popup" class="ol-popup">
+        <div id="popup-content" class="popup-content"></div>
+        <div class="popup-footer">
+            <button id="popup-more-btn" class="btn-popup-more">Подробнее</button>
+        </div>
+        <div id="popup-closer" class="popup-closer">&times;</div>
+    </div>
+    
+    <!-- ДЕТАЛЬНАЯ ПАНЕЛЬ (слева) -->
+    <div id="detail-panel" class="detail-panel">
+        <div class="detail-header">
+            <h3>Информация</h3>
+            <button id="close-detail-btn" class="btn-close-detail">&times;</button>
+        </div>
+        <div id="detail-content" class="detail-content">
+            <div class="detail-placeholder">
+                <p>Кликните на метку и нажмите "Подробнее"</p>
+            </div>
+        </div>
+    </div>
+    
+    <!-- ПАНЕЛЬ ИНСТРУМЕНТОВ (справа) -->
+    <div class="tools-panel">
+        <!-- Увеличить -->
+        <button id="zoom-in" class="tool-btn" title="Приблизить">
+            <img src="https://cdn-icons-png.flaticon.com/32/3524/3524388.png" alt="Приблизить"> <!-- Увеличить -->
+        </button>
+        
+        <!-- Уменьшить -->
+        <button id="zoom-out" class="tool-btn" title="Отдалить">
+            <img src="https://cdn-icons-png.flaticon.com/32/1828/1828901.png" alt="Отдалить"> <!-- Уменьшить -->
+        </button>
+        
+        <!-- Разделитель -->
+        <div class="tool-separator"></div>
+        
+        <!-- Выбор слоя -->
+        <div class="tool-dropdown">
+            <button id="layer-btn" class="tool-btn" title="Выбор слоя">
+                <img src="https://cdn-icons-png.flaticon.com/32/15421/15421451.png" alt="Слой"> <!-- Сменить слой -->
+            </button>
+            <div class="dropdown-menu" id="layer-menu">
+                <div class="dropdown-item" data-layer="osm">OpenStreetMap</div>
+                <div class="dropdown-item" data-layer="satellite">Спутник</div>
+                <div class="dropdown-item" data-layer="topo">Топографическая</div>
+                <div class="dropdown-item" data-layer="dark">Тёмная</div>
+            </div>
+        </div>
+        
+        <!-- Разделитель -->
+        <div class="tool-separator"></div>
+        
+        <!-- Загрузить JSON -->
+        <button id="load-json-btn" class="tool-btn" title="Загрузить данные">
+            <img src="https://cdn-icons-png.flaticon.com/32/18856/18856131.png" alt="Загрузить данные">
+        </button>
+
+        <!-- Инпут отдельно, скрытый -->
+        <input type="file" id="json-upload" accept=".json,.geojson" class="file-input" style="display: none;">
+        
+        <!-- Загрузить вектор -->
+        <button id="load-vector-btn" class="tool-btn" title="Загрузить вектор">
+            <img src="https://cdn-icons-png.flaticon.com/32/9726/9726538.png" alt="Загрузить вектор"> <!-- Загрузить вектор -->
+        </button>
+        
+        <!-- Скрыть/показать вектор -->
+        <button id="toggle-vector-btn" class="tool-btn" title="Видимость вектора" disabled>
+            <img src="https://cdn-icons-png.flaticon.com/32/11502/11502607.png" alt="Видимость"> <!-- Скрыть/показать вектор -->
+        </button>
+        
+        <!-- Разделитель -->
+        <div class="tool-separator"></div>
+        
+        <!-- Линейка -->
+        <button id="measure-btn" class="tool-btn" title="Линейка">
+            <img src="https://cdn-icons-png.flaticon.com/32/2554/2554870.png" alt="Линейка">
+        </button>
+        
+        <!-- Буферная зона -->
+        <div class="tool-dropdown">
+            <button id="buffer-btn" class="tool-btn" title="Буферная зона">
+                <img src="https://cdn-icons-png.flaticon.com/32/3487/3487264.png" alt="Буфер">
+            </button>
+            <div class="dropdown-menu" id="buffer-menu">
+                <div class="dropdown-item" data-radius="100">100 м</div>
+                <div class="dropdown-item" data-radius="500">500 м</div>
+                <div class="dropdown-item" data-radius="1000">1 км</div>
+                <div class="dropdown-item" data-radius="2000">2 км</div>
+                <div class="dropdown-item" data-radius="5000">5 км</div>
+                <div class="dropdown-item" data-radius="10000">10 км</div>
+            </div>
+        </div>
+        
+        <!-- Очистить (линейка + буфер) -->
+        <button id="clear-all-btn" class="tool-btn" title="Очистить всё" disabled>
+            <img src="https://cdn-icons-png.flaticon.com/32/2984/2984959.png" alt="Очистить"> 
+        </button>
+        
+        <!-- Разделитель -->
+        <div class="tool-separator"></div>
+        
+        <!-- Геолокация -->
+        <button id="geolocation-btn" class="tool-btn" title="Геолокация">
+            <img src="https://cdn-icons-png.flaticon.com/32/659/659972.png" alt="Геолокация">
+        </button>
+    </div>
+    
+    <!-- ПАНЕЛЬ СОСТОЯНИЯ (внизу) -->
+    <div class="status-panel">
+        <!-- Масштабная линейка -->
+        <div id="scale-line" class="scale-line-container"></div>
+        
+        <!-- Вертикальный разделитель -->
+        <div class="status-separator"></div>
+        
+        <!-- Координаты курсора -->
+        <div id="coordinates-display" class="coordinates-display">—</div>
+        
+        <!-- Вертикальный разделитель -->
+        <div class="status-separator"></div>
+        
+        <!-- Статус -->
+        <div id="status-info" class="status-info">Загрузите данные для анализа</div>
+        
+        <!-- Вертикальный разделитель -->
+        <div class="status-separator"></div>
+        
+        <!-- Атрибуция -->
+        <div class="attribution-container">
+            <button id="attribution-btn" class="attribution-btn">©</button>
+            <div id="attribution-content" class="attribution-content"></div>
+        </div>
+    </div>
+    
+    <!-- OpenLayers JS -->
+    <script src="https://cdn.jsdelivr.net/gh/openlayers/openlayers.github.io@master/en/v6.15.1/build/ol.js"></script>
+    
+    <!-- Конфигурация полей -->
+    <script src="fields.js"></script>
+    
+    <!-- Основной скрипт -->
+    <script src="main.js"></script>
+</body>
+</html>
